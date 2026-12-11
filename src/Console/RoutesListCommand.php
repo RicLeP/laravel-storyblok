@@ -26,6 +26,12 @@ class RoutesListCommand extends Command
      */
     public function handle(RouteManifestStore $store): int
     {
+        if (! config('storyblok.routes.enabled', false)) {
+            $this->error('Storyblok route manifest is disabled.');
+
+            return Command::FAILURE;
+        }
+
         $envelope = $store->get();
 
         if ($envelope === null) {

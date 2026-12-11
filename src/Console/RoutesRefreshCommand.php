@@ -26,6 +26,12 @@ class RoutesRefreshCommand extends Command
      */
     public function handle(StoryblokRoutes $routes): int
     {
+        if (! config('storyblok.routes.enabled', false)) {
+            $this->error('Storyblok route manifest is disabled.');
+
+            return Command::FAILURE;
+        }
+
         $result = $routes->refresh();
 
         if (! $result->success) {

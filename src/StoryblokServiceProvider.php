@@ -73,9 +73,12 @@ class StoryblokServiceProvider extends ServiceProvider
         }
 
         // register the Storyblok client, checking if we are in edit more of the dev requests draft content
+        $clientDraft = (bool) config('storyblok.draft');
+        config(['storyblok.client_draft' => $clientDraft]);
+
         $client = new StoryblokClient(
             (config('storyblok.use_ssl') ? 'https://' : 'http://').config('storyblok.delivery_api_base_url'),
-            config('storyblok.draft') ? config('storyblok.api_preview_key') : config('storyblok.api_public_key'),
+            $clientDraft ? config('storyblok.api_preview_key') : config('storyblok.api_public_key'),
         );
 
         // This singleton allows to retrieve the driver set has default from the manager

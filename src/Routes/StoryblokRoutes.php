@@ -74,7 +74,7 @@ class StoryblokRoutes
         return match ($this->lookup($path)) {
             RouteLookup::Found => true,
             RouteLookup::NotFound => false,
-            RouteLookup::NoManifest => config('storyblok.routes.failure', 'allow') !== 'deny',
+            RouteLookup::NoManifest => config('storyblok.routes.failure', 'allow') === 'allow',
         };
     }
 
@@ -92,7 +92,7 @@ class StoryblokRoutes
         $result = $this->discovery->discover();
 
         if ($result->success && ! $this->store->put($result)) {
-            $result = RefreshResult::failure('The route manifest could not be written to the cache.', $result->fetched);
+            $result = RefreshResult::failure('The route manifest could not be written to the cache; verify the cache configuration and TTL.', $result->fetched);
         }
 
         $this->loaded = null;

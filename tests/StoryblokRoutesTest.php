@@ -151,6 +151,34 @@ class StoryblokRoutesTest extends TestCase
         $this->assertFalse($service->exists('/a'));
     }
 
+    public function test_unknown_failure_setting_denies_when_no_manifest_exists(): void
+    {
+        config(['storyblok.routes.failure' => 'unexpected']);
+
+        $this->assertFalse($this->service()->exists('/a'));
+    }
+
+    public function test_failed_cache_write_returns_a_failed_refresh_result(): void
+    {
+        $store = \Mockery::mock(RouteManifestStore::class);
+        $store->shouldReceive('put')->once()->andReturn(false);
+        $story = ['name' => 'About', 'full_slug' => 'about', 'content' => ['component' => 'page']];
+        $httpClient = new MockHttpClient([
+            new MockResponse(json_encode(['stories' => [$story]]), [
+                'response_headers' => ['total' => '1'],
+            ]),
+        ], 'https://api.storyblok.com');
+        $client = (new StoryblokClient('https://api.storyblok.com', 'testing'))->withHttpClient($httpClient);
+        $service = new StoryblokRoutes($store, new RouteDiscovery($client));
+        Log::spy();
+
+        $result = $service->refresh();
+
+        $this->assertFalse($result->success);
+        $this->assertStringContainsString('cache', $result->error);
+        Log::shouldHaveReceived('error')->once();
+    }
+
     public function test_failure_setting_does_not_affect_a_loaded_manifest(): void
     {
         $this->seedManifest('/a');

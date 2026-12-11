@@ -2,6 +2,7 @@
 
 namespace Riclep\Storyblok\Tests;
 
+use Illuminate\Support\Facades\Cache;
 use Riclep\Storyblok\Routes\RefreshResult;
 use Riclep\Storyblok\Routes\RouteManifestStore;
 use Storyblok\Api\StoryblokClient;
@@ -19,7 +20,10 @@ class RoutesCommandTest extends TestCase
     {
         parent::setUp();
 
-        config(['storyblok.draft' => false]);
+        config([
+            'storyblok.draft' => false,
+            'storyblok.routes.enabled' => true,
+        ]);
     }
 
     /**
@@ -177,5 +181,23 @@ class RoutesCommandTest extends TestCase
 
         $this->assertSame([], $this->requestedUrls);
         $this->assertNull((new RouteManifestStore)->get());
+    }
+
+    public function test_commands_fail_without_http_or_cache_access_when_feature_is_disabled(): void
+    {
+        config(['storyblok.routes.enabled' => false]);
+        $this->bindStoryblokClient([
+            $this->storiesResponse([$this->story('about-us')], 1),
+        ]);
+        Cache::shouldReceive('get')->never();
+
+        $this->artisan('ls:routes:refresh')
+            ->expectsOutput('Storyblok route manifest is disabled.')
+            ->assertExitCode(1);
+        $this->artisan('ls:routes:list')
+            ->expectsOutput('Storyblok route manifest is disabled.')
+            ->assertExitCode(1);
+
+        $this->assertSame([], $this->requestedUrls);
     }
 }

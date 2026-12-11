@@ -174,6 +174,30 @@ class RouteManifestStoreTest extends TestCase
         ], (new RouteManifestStore)->get());
     }
 
+    public function test_non_positive_ttl_does_not_replace_an_existing_manifest(): void
+    {
+        $store = new RouteManifestStore;
+        $store->put($this->successfulResult($this->routes('/keep-me')));
+        $existingManifest = $store->get();
+
+        foreach ([0, -1] as $ttl) {
+            config(['storyblok.routes.cache.ttl' => $ttl]);
+
+            $this->assertFalse($store->put($this->successfulResult($this->routes('/replacement'))));
+            $this->assertSame($existingManifest, $store->get());
+        }
+    }
+
+    public function test_date_interval_ttl_is_supported(): void
+    {
+        config(['storyblok.routes.cache.ttl' => new \DateInterval('PT30S')]);
+
+        $stored = (new RouteManifestStore)->put($this->successfulResult($this->routes('/about')));
+
+        $this->assertTrue($stored);
+        $this->assertSame(['/about'], array_keys((new RouteManifestStore)->get()['routes']));
+    }
+
     public function test_envelope_records_draft_version_and_all_content_types(): void
     {
         config(['storyblok.draft' => true, 'storyblok.routes.content_types' => null]);

@@ -4,6 +4,7 @@ namespace Riclep\Storyblok\Tests;
 
 use Riclep\Storyblok\Routes\RouteDiscovery;
 use Riclep\Storyblok\Routes\RoutePath;
+use Riclep\Storyblok\StoryblokServiceProvider;
 use Storyblok\Api\StoryblokClient;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -136,12 +137,29 @@ class RouteDiscoveryTest extends TestCase
 
     public function test_exclude_patterns_are_applied(): void
     {
-        config(['storyblok.routes.exclude' => ['/blog/*', '/odd']]);
+        config(['storyblok.routes.exclude' => ['blog/*', '/odd']]);
         $stories = $this->fixtureStories();
 
         $result = $this->discovery([$this->page($stories, count($stories))])->discover();
 
         $this->assertSame(['/', '/custom/path'], array_keys($result->routes));
+    }
+
+    public function test_container_client_is_not_used_when_draft_mode_differs_from_its_token(): void
+    {
+        config(['storyblok.draft' => false]);
+        (new StoryblokServiceProvider($this->app))->register();
+
+        $this->assertFalse(config('storyblok.client_draft'));
+
+        config([
+            'storyblok.draft' => true,
+        ]);
+
+        $result = (new RouteDiscovery)->discover();
+
+        $this->assertFalse($result->success);
+        $this->assertStringContainsString('draft mode', $result->error);
     }
 
     public function test_paginates_through_every_page(): void

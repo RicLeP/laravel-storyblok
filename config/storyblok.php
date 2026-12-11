@@ -366,7 +366,8 @@ return [
     | Optional cached manifest of valid Storyblok paths. Off by default.
     | content_types: null or [] means all types.
     | failure: allow = fail open, deny = fail closed (503).
-    | exclude: Str::is() wildcard patterns matched against normalised paths.
+    | exclude: Str::is() wildcard patterns matched against normalised paths;
+    | a leading slash is optional.
     |
     */
     'routes' => [

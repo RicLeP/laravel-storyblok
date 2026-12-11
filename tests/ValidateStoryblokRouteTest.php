@@ -2,6 +2,7 @@
 
 namespace Riclep\Storyblok\Tests;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -98,6 +99,27 @@ class ValidateStoryblokRouteTest extends TestCase
 
         $this->get('/known')->assertOk();
         $this->get('/missing')->assertNotFound();
+    }
+
+    public function test_it_passes_redirect_responses_through_the_middleware(): void
+    {
+        config(['storyblok.routes.enabled' => true]);
+        $this->seedManifest('/redirect');
+        Route::get('/redirect', fn (): RedirectResponse => redirect('/destination'))
+            ->middleware(ValidateStoryblokRoute::class);
+
+        $this->get('/redirect')->assertRedirect('/destination');
+    }
+
+    public function test_middleware_decodes_encoded_paths_for_manifest_lookup(): void
+    {
+        config(['storyblok.routes.enabled' => true]);
+        $this->seedManifest('/encoded/known path');
+        Route::get('/encoded/{slug}', fn (): string => 'ok')
+            ->middleware(ValidateStoryblokRoute::class);
+
+        $this->get('/encoded/known%20path')->assertOk();
+        $this->get('/encoded/missing%20path')->assertNotFound();
     }
 
     public function test_it_continues_when_the_feature_is_disabled(): void
@@ -209,6 +231,33 @@ class ValidateStoryblokRouteTest extends TestCase
         Log::shouldHaveReceived('error')
             ->once()
             ->with('Storyblok route validation is unavailable because no route manifest was found.', ['path' => 'protected']);
+    }
+
+    public function test_unknown_failure_setting_denies_when_no_manifest_exists(): void
+    {
+        config([
+            'storyblok.routes.enabled' => true,
+            'storyblok.routes.failure' => 'unexpected',
+        ]);
+        $this->registerProtectedRoute();
+
+        $this->get('/protected')->assertServiceUnavailable();
+    }
+
+    public function test_deny_mode_logs_only_once_during_the_retry_after_window(): void
+    {
+        config([
+            'storyblok.routes.enabled' => true,
+            'storyblok.routes.failure' => 'deny',
+        ]);
+        Cache::flush();
+        Log::spy();
+        $this->registerProtectedRoute();
+
+        $this->get('/protected')->assertServiceUnavailable();
+        $this->get('/protected')->assertServiceUnavailable();
+
+        Log::shouldHaveReceived('error')->once();
     }
 
     public function test_api_failure_is_not_reported_as_404_when_failure_mode_denies(): void

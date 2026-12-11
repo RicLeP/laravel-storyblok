@@ -59,6 +59,12 @@ class RouteManifestStore
             return false;
         }
 
+        $ttl = config('storyblok.routes.cache.ttl');
+
+        if ($ttl !== null && (! is_numeric($ttl) || (int) $ttl <= 0)) {
+            return false;
+        }
+
         $envelope = [
             'meta' => [
                 'generated_at' => Date::now()->toIso8601String(),

@@ -22,7 +22,18 @@ class RouteDiscovery
         $fetched = 0;
 
         try {
-            $client = $this->client ?? resolve('Storyblok\Api\StoryblokClient');
+            if ($this->client === null) {
+                $clientDraft = config('storyblok.client_draft');
+
+                if (is_bool($clientDraft) && $clientDraft !== (bool) config('storyblok.draft')) {
+                    return RefreshResult::failure('The Storyblok client draft mode does not match the requested draft mode.');
+                }
+
+                $client = resolve('Storyblok\\Api\\StoryblokClient');
+            } else {
+                $client = $this->client;
+            }
+
             $page = 1;
             $totalPages = 1;
             $total = 0;
@@ -108,7 +119,15 @@ class RouteDiscovery
     {
         $routes = [];
         $filtered = 0;
-        $exclude = (array) config('storyblok.routes.exclude');
+        $exclude = array_values(array_filter(array_map(static function (mixed $pattern): string {
+            $pattern = (string) $pattern;
+
+            if ($pattern === '' || str_starts_with($pattern, '/')) {
+                return $pattern;
+            }
+
+            return '/'.$pattern;
+        }, (array) config('storyblok.routes.exclude'))));
 
         foreach ($stories as $story) {
             if (! is_array($story) || ! empty($story['is_folder'])) {

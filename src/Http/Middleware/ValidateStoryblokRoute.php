@@ -5,13 +5,15 @@ namespace Riclep\Storyblok\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Riclep\Storyblok\Routes\RouteLookup;
 use Riclep\Storyblok\Routes\StoryblokRoutes;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class ValidateStoryblokRoute
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next): SymfonyResponse
     {
         if (! config('storyblok.routes.enabled', false)) {
             return $next($request);
@@ -31,13 +33,17 @@ class ValidateStoryblokRoute
             abort(Response::HTTP_NOT_FOUND);
         }
 
-        if (config('storyblok.routes.failure', 'allow') !== 'deny') {
+        if (config('storyblok.routes.failure', 'allow') === 'allow') {
             return $next($request);
         }
 
-        Log::error('Storyblok route validation is unavailable because no route manifest was found.', [
-            'path' => $request->decodedPath(),
-        ]);
+        $logKey = config('storyblok.routes.cache.key', 'storyblok.routes').'.validation-unavailable';
+
+        if (Cache::add($logKey, true, 60)) {
+            Log::error('Storyblok route validation is unavailable because no route manifest was found.', [
+                'path' => $request->decodedPath(),
+            ]);
+        }
 
         return new Response('Storyblok route manifest is unavailable.', Response::HTTP_SERVICE_UNAVAILABLE, [
             'Retry-After' => '60',
