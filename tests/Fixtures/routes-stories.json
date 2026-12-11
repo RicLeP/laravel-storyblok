@@ -1,0 +1,14 @@
+{
+  "stories": [
+    {"id": 1, "name": "Home", "full_slug": "home", "is_folder": false, "created_at": "2024-01-01T00:00:00.000Z", "first_published_at": "2024-01-02T00:00:00.000Z", "published_at": "2024-01-03T00:00:00.000Z", "updated_at": "2024-01-04T00:00:00.000Z", "content": {"component": "page"}},
+    {"id": 2, "name": "Blog", "full_slug": "blog", "is_folder": true, "content": null},
+    {"id": 3, "name": "Post", "full_slug": "blog/post/", "is_folder": false, "content": {"component": "article"}},
+    {"id": 4, "name": "Override", "full_slug": "something-else", "path": "custom//path/", "is_folder": false, "content": {"component": "page"}},
+    {"id": 5, "name": "Odd", "full_slug": "odd", "is_folder": false},
+    {"id": 6, "name": "Nested home", "full_slug": "blog/home", "is_folder": false, "content": {"component": "page"}},
+    {"id": 7, "name": "Duplicate", "full_slug": "odd", "is_folder": false, "content": {"component": "page"}}
+  ],
+  "cv": 1,
+  "rels": [],
+  "links": []
+}

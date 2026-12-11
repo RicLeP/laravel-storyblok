@@ -357,4 +357,26 @@ return [
         // '/^user\/\d+\/edit$/', // Blocks URLs like "user/123/edit"
         // '/\.(php|sql|exe)$/', // Blocks URLs ending with .php, .sql, or .exe
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Route manifest
+    |--------------------------------------------------------------------------
+    |
+    | Optional cached manifest of valid Storyblok paths. Off by default.
+    | content_types: null or [] means all types.
+    | failure: allow = fail open, deny = fail closed (503).
+    | exclude: Str::is() wildcard patterns matched against normalised paths.
+    |
+    */
+    'routes' => [
+        'enabled' => false,
+        'content_types' => null,
+        'cache' => [
+            'key' => 'storyblok.routes',
+            'ttl' => null,
+        ],
+        'failure' => 'allow',
+        'exclude' => [],
+    ],
 ];
