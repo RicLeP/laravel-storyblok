@@ -8,6 +8,7 @@ use Riclep\Storyblok\Console\BlockSyncCommand;
 use Riclep\Storyblok\Console\FolderMakeCommand;
 use Riclep\Storyblok\Console\PageMakeCommand;
 use Riclep\Storyblok\Console\StubViewsCommand;
+use Riclep\Storyblok\Routes\StoryblokRoutes;
 use Storyblok\Api\StoryblokClient;
 
 class StoryblokServiceProvider extends ServiceProvider
@@ -52,6 +53,9 @@ class StoryblokServiceProvider extends ServiceProvider
         $this->app->singleton('storyblok', function () {
             return new Storyblok;
         });
+
+        // Scoped so the memoised manifest is reset per request (Octane-safe)
+        $this->app->scoped(StoryblokRoutes::class);
 
         // //////////TODO should this be a middleware?
         $storyblokRequest = request()->get('_storyblok_tk');
