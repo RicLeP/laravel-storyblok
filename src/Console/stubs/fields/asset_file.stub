@@ -1,1 +1,3 @@
-<a href="{{ $block->#NAME# }}">Download</a>
+<a href="{{ $block->#NAME# }}">
+    Download
+</a>

@@ -7,6 +7,8 @@ use Riclep\Storyblok\Console\BlockMakeCommand;
 use Riclep\Storyblok\Console\BlockSyncCommand;
 use Riclep\Storyblok\Console\FolderMakeCommand;
 use Riclep\Storyblok\Console\PageMakeCommand;
+use Riclep\Storyblok\Console\RoutesListCommand;
+use Riclep\Storyblok\Console\RoutesRefreshCommand;
 use Riclep\Storyblok\Console\StubViewsCommand;
 use Riclep\Storyblok\Routes\StoryblokRoutes;
 use Storyblok\Api\StoryblokClient;
@@ -37,6 +39,8 @@ class StoryblokServiceProvider extends ServiceProvider
             BlockSyncCommand::class,
             FolderMakeCommand::class,
             PageMakeCommand::class,
+            RoutesListCommand::class,
+            RoutesRefreshCommand::class,
             StubViewsCommand::class,
         ]);
     }

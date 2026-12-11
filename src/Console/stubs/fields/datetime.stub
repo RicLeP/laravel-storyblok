@@ -1,1 +1,3 @@
-<time datetime="{{ $block->#NAME#->content()->toIso8601String() }}">{{ $block->#NAME# }}</time>
+<time datetime="{{ $block->#NAME#->content()->toIso8601String() }}">
+    {{ $block->#NAME# }}
+</time>

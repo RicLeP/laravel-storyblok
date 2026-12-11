@@ -1,1 +1,3 @@
-<a href="{{ $block->#NAME#->cached_url }}"></a>
+<a href="{{ $block->#NAME#->cached_url }}">
+    {{ $block->#NAME#
+</a>

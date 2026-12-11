@@ -1,1 +1,3 @@
-<p>{{ $block->#NAME# }}</p>
+<p>
+    {{ $block->#NAME# }}
+</p>
